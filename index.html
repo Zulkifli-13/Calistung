@@ -400,14 +400,16 @@
           </div>
         </div>
 
-        <!-- Interactive Vowel & Vocabulary Workbench for Selected Letter -->
-        <div id="bacaLetterWorkbench" class="rounded-3xl bg-white border-4 border-amber-200 p-5 sm:p-6 shadow-tactileLg space-y-5">
-          <!-- Populated dynamically when a user taps any A-Z letter -->
-        </div>
-
         <!-- Cards Grid -->
         <div id="bacaCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
           <!-- Populated dynamically via JavaScript -->
+        </div>
+      </div>
+
+      <!-- BACA SUB-VIEW A-2: DEDICATED CONSONANT + VOWEL BLENDING PAGE -->
+      <div id="baca-letter-page" class="hidden space-y-6 animate-pop-in">
+        <div id="bacaLetterWorkbench" class="rounded-3xl bg-white border-4 border-amber-200 p-5 sm:p-8 shadow-tactileLg space-y-6">
+          <!-- Populated dynamically when a consonant letter card is clicked -->
         </div>
       </div>
 
@@ -828,13 +830,23 @@
         <p class="text-xs font-bold text-slate-600">
           📱 Ingin membuka Bimbi Fun langsung dari layar utama HP?
         </p>
-        <button
-          type="button"
-          onclick="installPwaApp()"
-          class="tactile-btn px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 font-display font-bold text-xs border border-amber-500"
-        >
-          📲 Panduan Instal HP
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="installPwaApp()"
+            class="tactile-btn px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 font-display font-bold text-xs border border-amber-500"
+          >
+            📲 Panduan Instal HP
+          </button>
+          <button
+            type="button"
+            onclick="downloadGeneratedPwaIcons()"
+            class="tactile-btn px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-xs border border-sky-300"
+            title="Unduh file icon-192.png dan icon-512.png untuk di-upload ke GitHub"
+          >
+            ⬇️ Unduh Ikon PNG
+          </button>
+        </div>
       </div>
 
       <div class="flex justify-end pt-1">
@@ -1510,21 +1522,31 @@
       },
     ];
 
-    let selectedLetterKey = 'B';
+    let selectedLetterKey = 'A';
+    let selectedVowelKey = null;
     let currentBacaLetterCase = 'upper'; // 'upper' | 'lower' | 'both'
     let currentBacaMode = 'cards'; // 'cards' | 'game'
+    let isLetterDetailPageOpen = false;
+
+    const CONSONANT_VOWEL_CHARS = ['A', 'I', 'U', 'E', 'O'];
+
+    function isVowelLetter(letter) {
+      return CONSONANT_VOWEL_CHARS.includes(String(letter || '').toUpperCase());
+    }
 
     function setBacaMode(mode) {
       playTapSound();
       currentBacaMode = mode;
 
       const cardsPanel = document.getElementById('baca-cards-panel');
+      const letterPage = document.getElementById('baca-letter-page');
       const gamePanel = document.getElementById('baca-game-panel');
       const tabCards = document.getElementById('bacaTabCards');
       const tabGame = document.getElementById('bacaTabGame');
 
       if (mode === 'game') {
         if (cardsPanel) cardsPanel.classList.add('hidden');
+        if (letterPage) letterPage.classList.add('hidden');
         if (gamePanel) gamePanel.classList.remove('hidden');
 
         if (tabGame) {
@@ -1537,13 +1559,19 @@
         startBacaSoundRound();
       } else {
         if (gamePanel) gamePanel.classList.add('hidden');
-        if (cardsPanel) cardsPanel.classList.remove('hidden');
-
         if (tabCards) {
           tabCards.className = 'tactile-btn px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-sky-500 text-white border-2 border-sky-600 shadow-tactile';
         }
         if (tabGame) {
           tabGame.className = 'tactile-btn px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-amber-100 text-amber-900 border-2 border-amber-300 shadow-tactile';
+        }
+
+        if (isLetterDetailPageOpen) {
+          if (cardsPanel) cardsPanel.classList.add('hidden');
+          if (letterPage) letterPage.classList.remove('hidden');
+        } else {
+          if (letterPage) letterPage.classList.add('hidden');
+          if (cardsPanel) cardsPanel.classList.remove('hidden');
         }
 
         if ('speechSynthesis' in window) {
@@ -1554,6 +1582,44 @@
           }
         }
       }
+    }
+
+    function openLetterDetailPage(letterKey) {
+      const entry = alphabetAZData.find((e) => e.letter === letterKey) || alphabetAZData[0];
+      selectedLetterKey = entry.letter;
+      selectedVowelKey = null;
+      isLetterDetailPageOpen = true;
+      currentBacaMode = 'cards';
+
+      const cardsPanel = document.getElementById('baca-cards-panel');
+      const letterPage = document.getElementById('baca-letter-page');
+      const gamePanel = document.getElementById('baca-game-panel');
+
+      if (cardsPanel) cardsPanel.classList.add('hidden');
+      if (gamePanel) gamePanel.classList.add('hidden');
+      if (letterPage) letterPage.classList.remove('hidden');
+
+      if (isVowelLetter(entry.letter)) {
+        renderVowelExamplesPage(entry);
+      } else {
+        renderLetterWorkbench(entry);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLetterDetailPage() {
+      playTapSound();
+      isLetterDetailPageOpen = false;
+      selectedVowelKey = null;
+
+      const letterPage = document.getElementById('baca-letter-page');
+      const cardsPanel = document.getElementById('baca-cards-panel');
+      if (letterPage) letterPage.classList.add('hidden');
+      if (cardsPanel) cardsPanel.classList.remove('hidden');
+
+      renderBacaCards();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function formatByCase(text, caseMode) {
@@ -1597,17 +1663,157 @@
         }
       });
 
-      renderBacaCards();
+      if (isLetterDetailPageOpen) {
+        const activeEntry = alphabetAZData.find((e) => e.letter === selectedLetterKey) || alphabetAZData[0];
+        if (isVowelLetter(activeEntry.letter)) {
+          renderVowelExamplesPage(activeEntry);
+        } else {
+          renderLetterWorkbench(activeEntry);
+        }
+      } else {
+        renderBacaCards();
+      }
+    }
+
+    // Dedicated page when a vowel letter (A, I, U, E, O) is clicked: shows only vowel letter & examples
+    function renderVowelExamplesPage(entry) {
+      const workbench = document.getElementById('bacaLetterWorkbench');
+      if (!workbench || !entry) return;
+
+      const vowelDisplay = formatByCase(entry.letter, currentBacaLetterCase);
+
+      const examplesHtml = entry.examples
+        .map((ex) => {
+          const dispWord = formatByCase(ex.word, currentBacaLetterCase);
+          return `
+            <button
+              type="button"
+              data-word="${ex.word}"
+              data-desc="${ex.desc}"
+              class="vocab-card tactile-btn rounded-3xl bg-amber-50/70 hover:bg-amber-100/80 border-2 border-amber-200 hover:border-amber-400 p-4 text-left flex items-center gap-3.5 shadow-sm"
+            >
+              <span class="text-4xl select-none">${ex.emoji}</span>
+              <div class="min-w-0">
+                <p class="font-display font-bold text-xl text-slate-800 truncate">${dispWord}</p>
+                <p class="text-xs font-bold text-slate-600 truncate">${ex.desc}</p>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      workbench.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-100 pb-4">
+          <button
+            id="backToAlphabetGridBtn"
+            type="button"
+            class="tactile-btn inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold px-4 py-2.5 rounded-2xl border-2 border-slate-300 shadow-tactile text-sm sm:text-base"
+          >
+            <span>⬅️</span>
+            <span>Kembali ke Daftar Huruf</span>
+          </button>
+
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-900 text-xs sm:text-sm font-extrabold border border-rose-300">
+            <span>🔤</span>
+            <span>Halaman Huruf Vokal</span>
+          </span>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-b from-rose-50 via-amber-50/60 to-sky-50/60 border-4 border-rose-200 p-6 sm:p-8 text-center space-y-4">
+          <p class="font-display font-bold text-base sm:text-lg text-slate-600">
+            Contoh Huruf Vokal:
+          </p>
+          <div class="flex justify-center">
+            <button
+              id="vowelCenterBigBtn"
+              type="button"
+              class="tactile-btn w-32 h-32 sm:w-40 sm:h-40 rounded-3xl border-4 ${entry.bg} flex flex-col items-center justify-center shadow-tactileLg select-none"
+              title="Ketuk untuk mendengarkan huruf vokal"
+            >
+              <span class="text-3xl sm:text-4xl mb-1">${entry.emoji}</span>
+              <span class="font-display font-bold text-6xl sm:text-7xl leading-none">${vowelDisplay}</span>
+            </button>
+          </div>
+          <div>
+            <button
+              id="speakVowelOnlyBtn"
+              type="button"
+              class="tactile-btn inline-flex items-center gap-2 bg-sunbeam hover:bg-amber-400 text-slate-900 font-display font-bold px-6 py-3 rounded-2xl border-2 border-amber-500 shadow-tactileSun text-base"
+            >
+              <span>🔊</span>
+              <span>Bunyikan Huruf "${vowelDisplay}"</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p class="font-display font-bold text-base sm:text-lg text-slate-800">
+            📚 Contoh Huruf &amp; Kata Vokal ${vowelDisplay}:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            ${examplesHtml}
+          </div>
+        </div>
+      `;
+
+      const backBtn = document.getElementById('backToAlphabetGridBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', closeLetterDetailPage);
+      }
+
+      const playVowelSound = () => {
+        showToast(`Huruf vokal ${vowelDisplay}`, '🔊');
+        speakText(entry.speak);
+      };
+
+      const centerBtn = document.getElementById('vowelCenterBigBtn');
+      if (centerBtn) {
+        centerBtn.addEventListener('click', () => {
+          centerBtn.classList.remove('animate-wiggle');
+          void centerBtn.offsetWidth;
+          centerBtn.classList.add('animate-wiggle');
+          playVowelSound();
+        });
+      }
+
+      const speakBtn = document.getElementById('speakVowelOnlyBtn');
+      if (speakBtn) {
+        speakBtn.addEventListener('click', playVowelSound);
+      }
+
+      workbench.querySelectorAll('.vocab-card').forEach((vCard) => {
+        vCard.addEventListener('click', () => {
+          const word = vCard.dataset.word;
+          const desc = vCard.dataset.desc;
+          appState.bacaListenedCount += 1;
+          saveState();
+          updateHeaderAndStats();
+
+          vCard.classList.remove('animate-wiggle');
+          void vCard.offsetWidth;
+          vCard.classList.add('animate-wiggle');
+
+          if (appState.bacaListenedCount % 5 === 0) {
+            awardStars(1, 'Hebat! Banyak contoh huruf vokal dipelajari! +1 Bintang ⭐');
+          }
+
+          showToast(`${word} — ${desc}`, '📚');
+          speakText(`${word}. ${desc}`);
+        });
+      });
     }
 
     function renderLetterWorkbench(entry) {
       const workbench = document.getElementById('bacaLetterWorkbench');
       if (!workbench || !entry) return;
 
-      const formatted = formatAlphabetCard(entry, currentBacaLetterCase);
-      const syllableSequenceText = entry.syllables
-        .map((s) => formatByCase(s, currentBacaLetterCase))
-        .join(' • ');
+      const consonantDisplay = formatByCase(entry.letter, currentBacaLetterCase);
+      const activeVowel = selectedVowelKey ? VOWELS.find((v) => v === selectedVowelKey) || null : null;
+      const vowelDisplay = activeVowel ? formatByCase(activeVowel, currentBacaLetterCase) : '?';
+      const blendedRaw = activeVowel ? `${entry.letter}${activeVowel}` : `${entry.letter}?`;
+      const blendedDisplay = activeVowel
+        ? formatByCase(blendedRaw, currentBacaLetterCase)
+        : consonantDisplay;
 
       const vowelColors = [
         'bg-rose-100 border-rose-300 text-rose-900',
@@ -1617,24 +1823,27 @@
         'bg-purple-100 border-purple-300 text-purple-900',
       ];
 
-      const syllableButtonsHtml = entry.syllables
-        .map((syl, idx) => {
-          const dispSyl = formatByCase(syl, currentBacaLetterCase);
-          const vowelChar = VOWELS[idx] || '';
-          const colorCls = vowelColors[idx % vowelColors.length];
-          return `
-            <button
-              type="button"
-              data-syl="${syl.toLowerCase()}"
-              data-vowel="${vowelChar}"
-              class="syl-chip tactile-btn px-4 py-3 rounded-2xl border-2 ${colorCls} shadow-tactile flex flex-col items-center min-w-[78px]"
-            >
-              <span class="text-[11px] font-extrabold opacity-75">+ Vokal ${vowelChar}</span>
-              <span class="font-display font-bold text-2xl sm:text-3xl leading-tight">${dispSyl}</span>
-            </button>
-          `;
-        })
-        .join('');
+      const vowelButtonsHtml = VOWELS.map((vowelChar, idx) => {
+        const dispVowel = formatByCase(vowelChar, currentBacaLetterCase);
+        const dispMerged = formatByCase(`${entry.letter}${vowelChar}`, currentBacaLetterCase);
+        const isPicked = activeVowel === vowelChar;
+        const colorCls = vowelColors[idx % vowelColors.length];
+        return `
+          <button
+            type="button"
+            data-vowel="${vowelChar}"
+            class="vowel-blend-btn tactile-btn px-4 py-3.5 rounded-2xl border-4 ${colorCls} shadow-tactile flex flex-col items-center min-w-[86px] ${
+              isPicked ? 'ring-4 ring-amber-400 scale-105' : ''
+            }"
+          >
+            <span class="text-xs font-extrabold opacity-75">Vokal ${dispVowel}</span>
+            <span class="font-display font-bold text-2xl sm:text-3xl leading-tight">${dispVowel}</span>
+            <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/85 font-display font-bold text-sm">
+              ➔ ${dispMerged}
+            </span>
+          </button>
+        `;
+      }).join('');
 
       const examplesHtml = entry.examples
         .map((ex) => {
@@ -1657,49 +1866,93 @@
         .join('');
 
       workbench.innerHTML = `
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b-2 border-amber-100 pb-4">
-          <div class="flex items-center gap-4">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl border-4 ${entry.bg} flex items-center justify-center font-display font-bold text-4xl sm:text-5xl shadow-tactile select-none">
-              ${formatted.label}
-            </div>
-            <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold border border-amber-300 mb-1">
-                <span>✨</span>
-                <span>Paduan Huruf Vokal (A • I • U • E • O)</span>
-              </div>
-              <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-800">
-                Huruf ${formatted.label}: <span class="text-sky-700">${syllableSequenceText}</span>
-              </h3>
-              <p class="text-xs sm:text-sm font-bold text-slate-500">
-                Ketuk suku kata vokal atau contoh kosakata di bawah untuk mendengarkan bunyinya!
-              </p>
-            </div>
-          </div>
-
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-100 pb-4">
           <button
-            id="speakAllSyllablesBtn"
+            id="backToAlphabetGridBtn"
             type="button"
-            class="tactile-btn self-start lg:self-auto inline-flex items-center gap-2 bg-sunbeam hover:bg-amber-400 text-slate-900 font-display font-bold px-4 py-2.5 rounded-2xl border-2 border-amber-500 shadow-tactileSun text-sm sm:text-base"
+            class="tactile-btn inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold px-4 py-2.5 rounded-2xl border-2 border-slate-300 shadow-tactile text-sm sm:text-base"
           >
-            <span>🔊</span>
-            <span>Bunyikan Semua</span>
+            <span>⬅️</span>
+            <span>Kembali ke Daftar Huruf</span>
           </button>
+
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-extrabold border border-amber-300">
+            <span>✨</span>
+            <span>Halaman Gabungan Huruf &amp; Vokal</span>
+          </span>
         </div>
 
-        <!-- Vowel Syllables Row -->
-        <div class="space-y-2">
-          <p class="font-display font-bold text-sm sm:text-base text-slate-700">
-            🎵 Gabungan Huruf Vokal:
+        <!-- Large Centered Consonant & Live Blending Stage -->
+        <div class="rounded-3xl bg-gradient-to-b from-sky-50 via-amber-50/60 to-purple-50/60 border-4 border-sky-200 p-6 sm:p-8 text-center space-y-5">
+          <p class="font-display font-bold text-base sm:text-lg text-slate-600">
+            ${
+              activeVowel
+                ? `Huruf <strong>${consonantDisplay}</strong> + Vokal <strong>${vowelDisplay}</strong> bergabung menjadi:`
+                : 'Huruf pilihanmu ada di tengah! Klik salah satu huruf vokal di bawah untuk menggabungkan &amp; membacakan:'
+            }
           </p>
-          <div class="flex flex-wrap gap-2.5 sm:gap-3">
-            ${syllableButtonsHtml}
+
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+            <button
+              id="centerConsonantBigBtn"
+              type="button"
+              class="tactile-btn w-28 h-28 sm:w-36 sm:h-36 rounded-3xl border-4 ${entry.bg} flex flex-col items-center justify-center shadow-tactileLg select-none"
+              title="Ketuk untuk mendengarkan huruf"
+            >
+              <span class="text-2xl sm:text-3xl mb-1">${entry.emoji}</span>
+              <span class="font-display font-bold text-5xl sm:text-7xl leading-none">${consonantDisplay}</span>
+            </button>
+
+            <span class="font-display font-bold text-4xl sm:text-5xl text-slate-400 select-none">+</span>
+
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white border-4 border-dashed border-amber-400 flex flex-col items-center justify-center shadow-tactile select-none">
+              <span class="text-[11px] font-extrabold text-amber-700 uppercase">Vokal</span>
+              <span class="font-display font-bold text-4xl sm:text-5xl text-amber-900 leading-none">${vowelDisplay}</span>
+            </div>
+
+            <span class="font-display font-bold text-4xl sm:text-5xl text-slate-400 select-none">=</span>
+
+            <button
+              id="blendedResultBigBtn"
+              type="button"
+              class="tactile-btn min-w-[120px] h-28 sm:h-36 px-5 rounded-3xl bg-gradient-to-br from-mint to-teal-500 text-white border-4 border-teal-700 flex flex-col items-center justify-center shadow-tactileLg select-none"
+              title="Ketuk untuk membacakan gabungan"
+            >
+              <span class="text-xs font-extrabold uppercase tracking-wide opacity-90">
+                ${activeVowel ? 'Bunyi Gabungan' : 'Pilih Vokal'}
+              </span>
+              <span id="blendedSyllableDisplay" class="font-display font-bold text-5xl sm:text-7xl leading-none mt-1">
+                ${blendedDisplay}
+              </span>
+            </button>
+          </div>
+
+          <div class="pt-1">
+            <button
+              id="speakCurrentBlendBtn"
+              type="button"
+              class="tactile-btn inline-flex items-center gap-2.5 bg-sunbeam hover:bg-amber-400 text-slate-900 font-display font-bold px-6 py-3 rounded-2xl border-2 border-amber-500 shadow-tactileSun text-base sm:text-lg"
+            >
+              <span>🔊</span>
+              <span>${activeVowel ? `Bacakan "${blendedDisplay}"` : `Bacakan Huruf "${consonantDisplay}"`}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Vowel Selector Buttons -->
+        <div class="space-y-2.5">
+          <p class="font-display font-bold text-base sm:text-lg text-slate-800">
+            🎵 Klik Huruf Vokal untuk Menggabungkan &amp; Membacakan:
+          </p>
+          <div class="flex flex-wrap justify-center sm:justify-start gap-3">
+            ${vowelButtonsHtml}
           </div>
         </div>
 
         <!-- Vocabulary Examples Row -->
-        <div class="space-y-2">
+        <div class="space-y-2.5">
           <p class="font-display font-bold text-sm sm:text-base text-slate-700">
-            📚 Contoh Kosakata:
+            📚 Contoh Kosakata Awalan ${consonantDisplay}:
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             ${examplesHtml}
@@ -1707,25 +1960,67 @@
         </div>
       `;
 
-      // Attach listeners for vowel syllable chips
-      workbench.querySelectorAll('.syl-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const sylSpeech = chip.dataset.syl;
-          const vowel = chip.dataset.vowel;
+      const backBtn = document.getElementById('backToAlphabetGridBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', closeLetterDetailPage);
+      }
+
+      const centerBtn = document.getElementById('centerConsonantBigBtn');
+      if (centerBtn) {
+        centerBtn.addEventListener('click', () => {
+          centerBtn.classList.remove('animate-wiggle');
+          void centerBtn.offsetWidth;
+          centerBtn.classList.add('animate-wiggle');
+          showToast(`Huruf ${consonantDisplay}`, '🔤');
+          speakText(entry.speak);
+        });
+      }
+
+      const speakBlendAction = () => {
+        if (activeVowel) {
+          const mergedSyllable = `${entry.letter}${activeVowel}`.toLowerCase();
+          showToast(`Membacakan "${mergedSyllable.toUpperCase()}"`, '🔊');
+          speakText(mergedSyllable);
+        } else {
+          showToast(`Membacakan huruf ${consonantDisplay}`, '🔊');
+          speakText(entry.speak);
+        }
+      };
+
+      const blendedBigBtn = document.getElementById('blendedResultBigBtn');
+      if (blendedBigBtn) {
+        blendedBigBtn.addEventListener('click', () => {
+          blendedBigBtn.classList.remove('animate-wiggle');
+          void blendedBigBtn.offsetWidth;
+          blendedBigBtn.classList.add('animate-wiggle');
+          speakBlendAction();
+        });
+      }
+
+      const speakCurrentBlendBtn = document.getElementById('speakCurrentBlendBtn');
+      if (speakCurrentBlendBtn) {
+        speakCurrentBlendBtn.addEventListener('click', speakBlendAction);
+      }
+
+      // Attach listeners for vowel buttons: blend consonant + vowel, update display, and read aloud
+      workbench.querySelectorAll('.vowel-blend-btn').forEach((vBtn) => {
+        vBtn.addEventListener('click', () => {
+          const vowelChar = vBtn.dataset.vowel;
+          selectedVowelKey = vowelChar;
+          const mergedSyllable = `${entry.letter}${vowelChar}`.toLowerCase();
+          const dispMerged = formatByCase(`${entry.letter}${vowelChar}`, currentBacaLetterCase);
+
           appState.bacaListenedCount += 1;
           saveState();
           updateHeaderAndStats();
 
-          chip.classList.remove('animate-wiggle');
-          void chip.offsetWidth;
-          chip.classList.add('animate-wiggle');
-
           if (appState.bacaListenedCount % 5 === 0) {
-            awardStars(1, 'Keren! Makin lancar bunyi vokal! +1 Bintang ⭐');
+            awardStars(1, 'Keren! Makin lancar menggabung huruf vokal! +1 Bintang ⭐');
           }
 
-          showToast(`Bunyi "${sylSpeech.toUpperCase()}" (vokal ${vowel})`, '🎵');
-          speakText(sylSpeech);
+          renderLetterWorkbench(entry);
+          showToast(`${consonantDisplay} + ${formatByCase(vowelChar, currentBacaLetterCase)} = ${dispMerged}`, '🎵');
+          speakText(mergedSyllable);
         });
       });
 
@@ -1750,16 +2045,6 @@
           speakText(`${word}. ${desc}`);
         });
       });
-
-      // Speak full vowel series button
-      const speakAllBtn = document.getElementById('speakAllSyllablesBtn');
-      if (speakAllBtn) {
-        speakAllBtn.addEventListener('click', () => {
-          const fullPhrase = `Huruf ${entry.letter}. ${entry.syllables.join(', ')}. Contohnya ${entry.examples[0].word}.`;
-          showToast(entry.syllables.join(' - '), '🔊');
-          speakText(fullPhrase);
-        });
-      }
     }
 
     function renderBacaCards() {
@@ -1771,6 +2056,7 @@
 
       items.forEach((item) => {
         const isSelected = item.key === selectedLetterKey;
+        const vowelItem = isVowelLetter(item.key);
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `tactile-btn rounded-3xl border-4 ${item.bg} p-5 shadow-tactile flex flex-col items-center justify-between gap-2.5 text-center select-none ${
@@ -1779,9 +2065,9 @@
         card.innerHTML = `
           <span class="text-4xl sm:text-5xl">${item.emoji}</span>
           <span class="font-display font-bold text-3xl sm:text-4xl tracking-wide">${item.label}</span>
-          <span class="text-xs font-extrabold opacity-85">${item.hint}</span>
+          <span class="text-xs font-extrabold opacity-85">${vowelItem ? 'Contoh Huruf Vokal' : 'Gabung Vokal A•I•U•E•O'}</span>
           <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/85 text-xs font-extrabold">
-            🔊 Vokal &amp; Kata
+            ${vowelItem ? '🔤 Lihat Contoh' : '✨ Buka & Gabung'}
           </span>
         `;
         card.addEventListener('click', () => {
@@ -1794,19 +2080,19 @@
           void card.offsetWidth;
           card.classList.add('animate-wiggle');
 
-          // Award a bonus star every 5 cards listened
-          if (appState.bacaListenedCount % 5 === 0) {
-            awardStars(1, 'Rajin sekali membaca! +1 Bintang ⭐');
+          if (!vowelItem) {
+            showToast(`Huruf ${item.label} dibuka! Pilih huruf vokalnya`, '✨');
+            openLetterDetailPage(item.key);
+            speakText(item.speak);
+          } else {
+            showToast(`Contoh huruf vokal ${item.label}`, '🔤');
+            openLetterDetailPage(item.key);
+            speakText(item.speak);
           }
-
-          renderBacaCards();
-          speakText(`${item.speak}. ${item.hint}. Contohnya ${item.examples[0].word}`);
         });
+
         grid.appendChild(card);
       });
-
-      const activeEntry = alphabetAZData.find((e) => e.letter === selectedLetterKey) || alphabetAZData[1];
-      renderLetterWorkbench(activeEntry);
     }
 
     // Mini Tap-the-Sound Game
@@ -2611,6 +2897,35 @@
       }
     }
 
+    // Unduh langsung file icon-192.png dan icon-512.png dari generator canvas
+    function triggerDataUrlDownload(dataUrl, filename) {
+      if (!dataUrl) return;
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadGeneratedPwaIcons() {
+      playTapSound();
+      const icon192 = generatedIcon192Url || createPngIconDataUrl(192);
+      const icon512 = generatedIcon512Url || createPngIconDataUrl(512);
+
+      if (!icon192 || !icon512) {
+        showToast('Gagal membuat file ikon PNG di browser ini.', '⚠️');
+        return;
+      }
+
+      triggerDataUrlDownload(icon192, 'icon-192.png');
+      setTimeout(() => {
+        triggerDataUrlDownload(icon512, 'icon-512.png');
+      }, 250);
+
+      showToast('Mengunduh icon-192.png dan icon-512.png! Upload ke folder utama GitHub.', '⬇️');
+    }
+
     async function registerServiceWorkerSafe() {
       if (!window.location.protocol.startsWith('http')) return;
 
@@ -2618,10 +2933,12 @@
 
       // Attach manifest with real PNG icons if ./manifest.json is not present on server
       const manifestEl = document.getElementById('pwaManifestLink');
-      if (manifestEl && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+      if (manifestEl) {
         try {
           const res = await fetch('./manifest.json', { cache: 'no-store' });
-          if (!res.ok) {
+          if (res.ok) {
+            manifestEl.setAttribute('href', './manifest.json');
+          } else if (typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
             const fallbackManifest = {
               name: 'Bimbi Fun Calistung',
               short_name: 'Bimbi Fun',
@@ -2642,8 +2959,8 @@
                 {
                   src: icon512Src || generatedIcon512Url || './icon-512.png',
                   sizes: '512x512',
-                  type: 'image/png',
-                  purpose: 'any',
+                  type: "image/png",
+                  purpose: "any",
                 },
               ],
             };
