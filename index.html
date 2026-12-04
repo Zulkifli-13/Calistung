@@ -11,9 +11,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bimbi Fun" />
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link id="pwaIcon192" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="pwaIcon512" rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Tone.js for friendly synthesized sound effects without external audio files -->
@@ -147,41 +147,8 @@
         </div>
       </button>
 
-      <!-- Main Module Switcher Pills -->
-      <nav aria-label="Menu Modul Belajar" class="flex items-center gap-1.5 sm:gap-2.5 order-3 sm:order-2 w-full sm:w-auto justify-center">
-        <button
-          id="nav-baca"
-          type="button"
-          onclick="switchModule('baca')"
-          class="nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-sky-300 bg-sky-100 text-sky-900 shadow-tactile"
-        >
-          <span class="text-lg sm:text-xl">📖</span>
-          <span>BACA</span>
-        </button>
-
-        <button
-          id="nav-tulis"
-          type="button"
-          onclick="switchModule('tulis')"
-          class="nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-purple-300 bg-purple-100 text-purple-900 shadow-tactile"
-        >
-          <span class="text-lg sm:text-xl">✏️</span>
-          <span>TULIS</span>
-        </button>
-
-        <button
-          id="nav-hitung"
-          type="button"
-          onclick="switchModule('hitung')"
-          class="nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-emerald-300 bg-emerald-100 text-emerald-900 shadow-tactile"
-        >
-          <span class="text-lg sm:text-xl">🧮</span>
-          <span>HITUNG</span>
-        </button>
-      </nav>
-
-      <!-- Star Counter & Parent/Teacher Mode Button -->
-      <div class="flex items-center gap-2 sm:gap-3 order-2 sm:order-3">
+      <!-- Star Counter & Support / Install Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
         <!-- Smart PWA Install Button (Shown when installable or helpful on mobile) -->
         <button
           id="btnInstallApp"
@@ -215,18 +182,6 @@
           <span class="text-xl sm:text-2xl leading-none">⭐</span>
           <span id="totalStarsCount" class="font-display font-bold text-lg sm:text-xl text-amber-900">0</span>
         </div>
-
-        <!-- Parent / Teacher Mode Toggle -->
-        <button
-          id="parentModeBtn"
-          type="button"
-          onclick="toggleParentModal(true)"
-          class="tactile-btn flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-700 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm shadow-tactile"
-          title="Mode Orang Tua & Guru"
-        >
-          <span class="text-base sm:text-lg">👩‍🏫</span>
-          <span class="hidden md:inline">Orang Tua / Guru</span>
-        </button>
       </div>
     </div>
   </header>
@@ -820,100 +775,6 @@
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- PARENT / TEACHER PROGRESS & SETTINGS MODAL                            -->
-  <!-- ===================================================================== -->
-  <div
-    id="parentModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="parentModalTitle"
-  >
-    <div class="bg-white rounded-3xl border-4 border-slate-200 max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-pop-in">
-      <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-3xl">👩‍🏫</span>
-          <div>
-            <h2 id="parentModalTitle" class="font-display font-bold text-xl sm:text-2xl text-slate-800">
-              Ringkasan Orang Tua &amp; Guru
-            </h2>
-            <p class="text-xs sm:text-sm font-semibold text-slate-500">
-              Pantau aktivitas belajar dan bintang ananda
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onclick="toggleParentModal(false)"
-          class="tactile-btn w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 flex items-center justify-center border border-slate-300"
-          aria-label="Tutup jendela"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- Progress Stats Grid -->
-      <div class="grid grid-cols-2 gap-3.5">
-        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
-          <p class="text-xs font-extrabold uppercase text-amber-800">Total Bintang</p>
-          <p id="statTotalStars" class="font-display font-bold text-3xl text-amber-950 mt-1">0 ⭐</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200">
-          <p class="text-xs font-extrabold uppercase text-sky-800">Kartu Baca Didengar</p>
-          <p id="statBacaListened" class="font-display font-bold text-3xl text-sky-950 mt-1">0</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-200">
-          <p class="text-xs font-extrabold uppercase text-purple-800">Perayaan Tulis</p>
-          <p id="statTulisDone" class="font-display font-bold text-3xl text-purple-950 mt-1">0</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
-          <p class="text-xs font-extrabold uppercase text-emerald-800">Soal Hitung Benar</p>
-          <p id="statHitungRight" class="font-display font-bold text-3xl text-emerald-950 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- Voice & Sound Controls -->
-      <div class="rounded-2xl bg-slate-50 border-2 border-slate-200 p-4 space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <p class="font-display font-bold text-base text-slate-800">Efek Suara Ceria (Tone.js)</p>
-            <p class="text-xs font-semibold text-slate-500">Bunyi nada ramah saat mengetuk &amp; menjawab</p>
-          </div>
-          <button
-            id="soundFxToggleBtn"
-            type="button"
-            onclick="toggleSoundEffects()"
-            class="tactile-btn px-4 py-2 rounded-xl font-display font-bold text-sm bg-emerald-500 text-white border-2 border-emerald-700"
-          >
-            Aktif
-          </button>
-        </div>
-      </div>
-
-      <!-- Reset Progress Row (Inline Confirmation inside Modal, never confirm()) -->
-      <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t-2 border-slate-100">
-        <div id="resetConfirmArea" class="flex items-center gap-2">
-          <button
-            type="button"
-            onclick="showResetConfirm()"
-            class="tactile-btn px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm border-2 border-rose-200"
-          >
-            Reset Progres
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onclick="toggleParentModal(false)"
-          class="tactile-btn px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-display font-bold text-sm sm:text-base"
-        >
-          Selesai
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
   <!-- SUPPORT DEVELOPER (QRIS) MODAL                                        -->
   <!-- ===================================================================== -->
   <div
@@ -1065,23 +926,6 @@
 
       const statStars = document.getElementById('statTotalStars');
       if (statStars) statStars.textContent = `${appState.stars} ⭐`;
-
-      const statBaca = document.getElementById('statBacaListened');
-      if (statBaca) statBaca.textContent = appState.bacaListenedCount;
-
-      const statTulis = document.getElementById('statTulisDone');
-      if (statTulis) statTulis.textContent = appState.tulisCelebrations;
-
-      const statHitung = document.getElementById('statHitungRight');
-      if (statHitung) statHitung.textContent = appState.hitungCorrect;
-
-      const soundBtn = document.getElementById('soundFxToggleBtn');
-      if (soundBtn) {
-        soundBtn.textContent = appState.soundEnabled ? 'Aktif' : 'Mati';
-        soundBtn.className = appState.soundEnabled
-          ? 'tactile-btn px-4 py-2 rounded-xl font-display font-bold text-sm bg-emerald-500 text-white border-2 border-emerald-700'
-          : 'tactile-btn px-4 py-2 rounded-xl font-display font-bold text-sm bg-slate-300 text-slate-700 border-2 border-slate-400';
-      }
     }
 
     let toastTimer = null;
@@ -1261,29 +1105,6 @@
         } else {
           el.classList.add('hidden');
         }
-      });
-
-      const navMap = {
-        baca: {
-          el: document.getElementById('nav-baca'),
-          active: 'nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-sky-600 bg-sky-500 text-white shadow-tactile',
-          idle: 'nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-sky-300 bg-sky-100 text-sky-900 shadow-tactile',
-        },
-        tulis: {
-          el: document.getElementById('nav-tulis'),
-          active: 'nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-purple-700 bg-purple-600 text-white shadow-tactile',
-          idle: 'nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-purple-300 bg-purple-100 text-purple-900 shadow-tactile',
-        },
-        hitung: {
-          el: document.getElementById('nav-hitung'),
-          active: 'nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-emerald-700 bg-emerald-600 text-white shadow-tactile',
-          idle: 'nav-pill tactile-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2 border-emerald-300 bg-emerald-100 text-emerald-900 shadow-tactile',
-        },
-      };
-
-      Object.entries(navMap).forEach(([key, cfg]) => {
-        if (!cfg.el) return;
-        cfg.el.className = moduleName === key ? cfg.active : cfg.idle;
       });
 
       if (moduleName === 'tulis') {
@@ -2579,68 +2400,6 @@
     }
 
     // -----------------------------------------------------------------------
-    // 7. PARENT / TEACHER MODAL & SAFE PROGRESS RESET
-    // -----------------------------------------------------------------------
-    function toggleParentModal(show) {
-      playTapSound();
-      const modal = document.getElementById('parentModal');
-      if (!modal) return;
-      if (show) {
-        updateHeaderAndStats();
-        resetConfirmAreaToDefault();
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function resetConfirmAreaToDefault() {
-      const area = document.getElementById('resetConfirmArea');
-      if (!area) return;
-      area.innerHTML = `
-        <button
-          type="button"
-          onclick="showResetConfirm()"
-          class="tactile-btn px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm border-2 border-rose-200"
-        >
-          Reset Progres
-        </button>
-      `;
-    }
-
-    function showResetConfirm() {
-      const area = document.getElementById('resetConfirmArea');
-      if (!area) return;
-      area.innerHTML = `
-        <span class="text-xs font-extrabold text-rose-700">Yakin hapus semua bintang?</span>
-        <button
-          type="button"
-          onclick="confirmResetProgress()"
-          class="tactile-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs"
-        >
-          Ya, Reset
-        </button>
-        <button
-          type="button"
-          onclick="resetConfirmAreaToDefault()"
-          class="tactile-btn px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs"
-        >
-          Batal
-        </button>
-      `;
-    }
-
-    function confirmResetProgress() {
-      appState = { ...defaultState };
-      saveState();
-      updateHeaderAndStats();
-      resetConfirmAreaToDefault();
-      showToast('Semua progres & bintang telah direset.', '🔄');
-    }
-
-    // -----------------------------------------------------------------------
     // 7B. SUPPORT DEVELOPER (QRIS MODAL & IMAGE FALLBACK)
     // -----------------------------------------------------------------------
     const supportModal = document.getElementById('supportModal');
@@ -2692,6 +2451,8 @@
     // -----------------------------------------------------------------------
     let deferredInstallPrompt = null;
     const installAppBtn = document.getElementById('btnInstallApp');
+    let generatedIcon192Url = null;
+    let generatedIcon512Url = null;
 
     function isStandaloneDisplay() {
       return (
@@ -2711,6 +2472,85 @@
       }
     }
 
+    // Generate real PNG icons on an offscreen canvas so Chrome/Android never falls back to a browser shortcut
+    function createPngIconDataUrl(size) {
+      try {
+        const offscreen = document.createElement('canvas');
+        offscreen.width = size;
+        offscreen.height = size;
+        const c = offscreen.getContext('2d');
+        if (!c) return null;
+
+        const grad = c.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#FFD166');
+        grad.addColorStop(0.55, '#F59E0B');
+        grad.addColorStop(1, '#FF6B6B');
+
+        const radius = Math.round(size * 0.22);
+        c.beginPath();
+        c.roundRect(0, 0, size, size, radius);
+        c.fillStyle = grad;
+        c.fill();
+
+        c.lineWidth = Math.max(4, Math.round(size * 0.03));
+        c.strokeStyle = '#FFFDF7';
+        c.stroke();
+
+        // Draw friendly chick & egg badge inside the PNG icon
+        c.font = `${Math.round(size * 0.46)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('🐣', size * 0.5, size * 0.48);
+
+        c.font = `700 ${Math.round(size * 0.13)}px "Fredoka", "Nunito", sans-serif`;
+        c.fillStyle = '#1E293B';
+        c.fillText('BIMBI', size * 0.5, size * 0.82);
+
+        return offscreen.toDataURL('image/png');
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function ensurePngIconAssets() {
+      const icon192Link = document.getElementById('pwaIcon192');
+      const icon512Link = document.getElementById('pwaIcon512');
+      const appleIconLink = document.getElementById('pwaAppleIcon');
+
+      const fallback192 = createPngIconDataUrl(192);
+      const fallback512 = createPngIconDataUrl(512);
+
+      const probeAndApply = (url, linkEl, assignGenerated) => {
+        if (!url) return Promise.resolve(null);
+        return new Promise((resolve) => {
+          const tester = new Image();
+          tester.onload = () => {
+            assignGenerated(url);
+            resolve(url);
+          };
+          tester.onerror = () => {
+            const dataUrl = url.includes('512') ? fallback512 : fallback192;
+            if (dataUrl) {
+              if (linkEl) linkEl.href = dataUrl;
+              assignGenerated(dataUrl);
+            }
+            resolve(dataUrl);
+          };
+          tester.src = url;
+        });
+      };
+
+      const p192 = probeAndApply('./icon-192.png', icon192Link, (u) => {
+        generatedIcon192Url = u;
+        if (appleIconLink) appleIconLink.href = u;
+      });
+      const p512 = probeAndApply('./icon-512.png', icon512Link, (u) => {
+        generatedIcon512Url = u;
+      });
+
+      return Promise.all([p192, p512]);
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -2720,7 +2560,7 @@
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       refreshInstallButtonVisibility();
-      showToast('Bimbi Fun berhasil diinstal ke HP!', '📲');
+      showToast('Bimbi Fun berhasil diinstal ke HP sebagai aplikasi!', '📲');
     });
 
     async function installPwaApp() {
@@ -2732,85 +2572,108 @@
           if (choice && choice.outcome === 'accepted') {
             deferredInstallPrompt = null;
             refreshInstallButtonVisibility();
-            showToast('Terima kasih! Aplikasi sedang diinstal.', '📲');
+            showToast('Aplikasi Bimbi Fun sedang diinstal ke HP...', '📲');
+          } else {
+            showToast('Instalasi dibatalkan. Kamu bisa mencobanya kapan saja!', '📲');
           }
         } catch (err) {
-          showToast('Buka menu browser (⋮) lalu pilih "Instal aplikasi".', '📲');
+          showToast('Buka menu Chrome (⋮) lalu ketuk "Instal aplikasi".', '📲');
         }
       } else {
         showToast(
-          'Android Chrome: Menu (⋮) → "Instal aplikasi" | iPhone Safari: Bagikan → "Tambah ke Layar Utama"',
+          'Pastikan dibuka lewat HTTPS (bukan file:// atau preview terblokir). Android Chrome: Menu (⋮) → "Instal aplikasi" | iPhone Safari: Bagikan → "Tambah ke Layar Utama"',
           '📲'
         );
       }
     }
 
-    function registerServiceWorkerSafe() {
-      // Attach fallback manifest blob if running on a server without external manifest.json
+    async function registerServiceWorkerSafe() {
+      if (!window.location.protocol.startsWith('http')) return;
+
+      const [icon192Src, icon512Src] = await ensurePngIconAssets();
+
+      // Attach manifest with real PNG icons if ./manifest.json is not present on server
       const manifestEl = document.getElementById('pwaManifestLink');
-      if (manifestEl && window.location.protocol.startsWith('http')) {
-        fetch('./manifest.json', { method: 'HEAD' })
-          .then((res) => {
-            if (!res.ok && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
-              const fallbackManifest = {
-                name: 'Bimbi Fun Calistung',
-                short_name: 'Bimbi Fun',
-                description: 'Belajar Baca, Tulis, dan Hitung Ceria untuk Anak Indonesia',
-                start_url: './',
-                scope: './',
-                display: 'standalone',
-                orientation: 'portrait',
-                background_color: '#FFFDF7',
-                theme_color: '#F59E0B',
-                icons: [
-                  { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-                  { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-                ],
-              };
-              const blob = new Blob([JSON.stringify(fallbackManifest)], {
-                type: 'application/manifest+json',
-              });
-              manifestEl.href = URL.createObjectURL(blob);
-            }
-          })
-          .catch(() => {
-            // Keep default ./manifest.json href
-          });
+      if (manifestEl && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+        try {
+          const res = await fetch('./manifest.json', { cache: 'no-store' });
+          if (!res.ok) {
+            const fallbackManifest = {
+              name: 'Bimbi Fun Calistung',
+              short_name: 'Bimbi Fun',
+              description: 'Belajar Baca, Tulis, dan Hitung Ceria untuk Anak Indonesia',
+              start_url: './',
+              scope: './',
+              display: 'standalone',
+              orientation: 'portrait',
+              background_color: '#FFFDF7',
+              theme_color: '#F59E0B',
+              icons: [
+                {
+                  src: icon192Src || generatedIcon192Url || './icon-192.png',
+                  sizes: '192x192',
+                  type: 'image/png',
+                  purpose: 'any',
+                },
+                {
+                  src: icon512Src || generatedIcon512Url || './icon-512.png',
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'any',
+                },
+              ],
+            };
+            const blob = new Blob([JSON.stringify(fallbackManifest)], {
+              type: 'application/manifest+json',
+            });
+            manifestEl.href = URL.createObjectURL(blob);
+          }
+        } catch (err) {
+          // Keep default manifest link
+        }
       }
 
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {
-            // Optional fallback SW via Blob when sw.js is not yet deployed
-            if (typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
-              const swCode = `
-                const CACHE_NAME = 'bimbi-fun-calistung-v1';
-                self.addEventListener('install', (event) => {
-                  self.skipWaiting();
-                  event.waitUntil(
-                    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
-                  );
-                });
-                self.addEventListener('activate', (event) => {
-                  event.waitUntil(
-                    caches.keys().then((keys) =>
-                      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-                    ).then(() => self.clients.claim())
-                  );
-                });
-                self.addEventListener('fetch', (event) => {
-                  if (event.request.method !== 'GET') return;
-                  event.respondWith(
-                    fetch(event.request).catch(() => caches.match(event.request))
-                  );
-                });
-              `;
-              const swBlob = new Blob([swCode], { type: 'application/javascript' });
-              const swUrl = URL.createObjectURL(swBlob);
-              navigator.serviceWorker.register(swUrl).catch(() => {});
-            }
-          });
-        });
+      if ('serviceWorker' in navigator) {
+        try {
+          const swCheck = await fetch('./sw.js', { method: 'HEAD', cache: 'no-store' });
+          if (swCheck.ok) {
+            await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          } else if (typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            const swCode = `
+              const CACHE_NAME = 'bimbi-fun-calistung-v2';
+              self.addEventListener('install', (event) => {
+                self.skipWaiting();
+                event.waitUntil(
+                  caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
+                );
+              });
+              self.addEventListener('activate', (event) => {
+                event.waitUntil(
+                  caches.keys().then((keys) =>
+                    Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                  ).then(() => self.clients.claim())
+                );
+              });
+              self.addEventListener('fetch', (event) => {
+                if (event.request.method !== 'GET') return;
+                event.respondWith(
+                  fetch(event.request)
+                    .then((res) => {
+                      const clone = res.clone();
+                      caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
+                      return res;
+                    })
+                    .catch(() => caches.match(event.request))
+                );
+              });
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            await navigator.serviceWorker.register(swUrl);
+          }
+        } catch (err) {
+          // Ignore service worker registration restrictions in sandboxed frames
+        }
       }
     }
 
