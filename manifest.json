@@ -1,0 +1,25 @@
+{
+"name": "Bimbi Fun Calistung",
+"short_name": "Bimbi Fun",
+"description": "Belajar Baca, Tulis, dan Hitung Ceria untuk Anak Indonesia",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#FFFDF7",
+"theme_color": "#F59E0B",
+"icons": [
+{
+"src": "./icon-192.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "./icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+}
+]
+}
