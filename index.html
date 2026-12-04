@@ -118,42 +118,52 @@
 <body class="min-h-screen flex flex-col">
   <!-- Sticky Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-amber-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <!-- Brand / Home Trigger -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2">
+      <!-- Top Row: Brand / Home Trigger + Short Slogan (Left) & Utility Controls (Right) -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
           onclick="switchModule('home')"
           class="tactile-btn flex items-center gap-2.5 text-left group min-w-0"
-          title="Kembali ke Beranda"
         >
-          <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 border-2 border-amber-500 flex items-center justify-center text-xl sm:text-2xl shadow-tactile group-hover:scale-105 transition-transform">
+          <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 border-2 border-amber-500 shadow-tactile flex items-center justify-center text-2xl sm:text-3xl shrink-0 group-hover:scale-105 transition-transform">
             🐣
-          </div>
-          <div class="truncate">
-            <div class="flex items-center gap-1.5 sm:gap-2">
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span class="font-display font-bold text-lg sm:text-2xl text-slate-900 tracking-tight truncate">
                 Bimbi Fun
-      <!-- Utility Controls: Install App, Support QRIS, Sound Toggle, Stars -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button
-          id="soundToggleBtn"
-          type="button"
-          onclick="toggleSoundEnabled()"
-          title="Aktifkan atau Matikan Suara"
-          aria-pressed="true"
-          class="tactile-btn h-11 px-3.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-emerald-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-tactile"
-        >
-          <span id="soundToggleIcon">🔊</span>
-          <span id="soundToggleLabel">ON</span>
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-display font-bold text-[10px] sm:text-xs">
+                CALISTUNG
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs font-extrabold text-amber-800 truncate">
+              Baca, Tulis &amp; Hitung Ceria • PAUD &amp; TK
+            </p>
+          </div>
         </button>
 
-        <button
-          id="btnInstall"
-          type="button"
-          onclick="installApp()"
-          title="Instal Aplikasi ke HP"
-            class="tactile-btn h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-amber-300 hover:bg-amber-400 border-2 border-amber-500 text-amber-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile"
+        <!-- Utility Controls: Sound Toggle, Install App, Support QRIS, Stars -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            id="soundToggleBtn"
+            type="button"
+            onclick="toggleSoundEnabled()"
+            title="Aktifkan atau Matikan Suara"
+            aria-pressed="true"
+            class="tactile-btn h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-emerald-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile"
+          >
+            <span id="soundToggleIcon">🔊</span>
+            <span id="soundToggleLabel">ON</span>
+          </button>
+
+          <button
+            id="btnInstall"
+            type="button"
+            onclick="installApp()"
+            title="Instal Aplikasi ke HP"
+            class="tactile-btn h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-amber-300 hover:bg-amber-400 border-2 border-amber-500 text-amber-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile"
           >
             <span>📲</span>
             <span class="hidden sm:inline">Instal HP</span>
@@ -164,61 +174,54 @@
             type="button"
             onclick="openSupportModal()"
             title="Support Developer"
-            class="tactile-btn h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 text-sky-800 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile"
+            class="tactile-btn h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 text-sky-800 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile"
           >
             <span>🎁</span>
             <span class="hidden sm:inline">Support</span>
           </button>
 
           <div
-            class="h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-yellow-100 border-2 border-yellow-400 text-amber-950 font-display font-bold text-xs sm:text-base flex items-center gap-1 shadow-tactile"
+            class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-yellow-100 border-2 border-yellow-400 text-amber-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile"
             title="Total Bintang Belajar"
           >
-            <span class="text-sm sm:text-lg">⭐</span>
+            <span class="text-sm sm:text-base">⭐</span>
             <span id="starCountDisplay">0</span>
           </div>
         </div>
       </div>
 
-      <!-- Feature Shortcut Bar (Active State Tracks Opened Feature) -->
-      <nav aria-label="Shortcut Fitur" class="grid grid-cols-4 gap-1.5 sm:gap-2.5 pt-0.5">
-        <button
-          id="shortcutBtnHome"
-          type="button"
-          onclick="switchModule('home')"
-          class="tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-amber-400 text-amber-950 border-amber-600 shadow-tactile"
-        >
-          <span>🏠</span>
-          <span class="truncate">Beranda</span>
-        </button>
-        <button
-          id="shortcutBtnBaca"
-          type="button"
-          onclick="switchModule('baca')"
-          class="tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100 shadow-tactile"
-        >
-          <span>📖</span>
-          <span class="truncate">Baca</span>
-        </button>
-        <button
-          id="shortcutBtnTulis"
-          type="button"
-          onclick="switchModule('tulis')"
-          class="tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100 shadow-tactile"
-        >
-          <span>✏️</span>
-          <span class="truncate">Tulis</span>
-        </button>
-        <button
-          id="shortcutBtnHitung"
-          type="button"
-          onclick="switchModule('hitung')"
-          class="tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100 shadow-tactile"
-        >
-          <span>🧮</span>
-          <span class="truncate">Hitung</span>
-        </button>
-      </nav>
+      <!-- Feature Shortcut Bar (Baca, Tulis, Hitung — Sejajar dengan Tombol Kanan) -->
+      <div class="flex justify-end">
+        <nav aria-label="Shortcut Fitur" class="grid grid-cols-3 gap-2 w-full sm:w-auto">
+          <button
+            id="shortcutBtnBaca"
+            type="button"
+            onclick="switchModule('baca')"
+            class="tactile-btn py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100 shadow-tactile"
+          >
+            <span>📖</span>
+            <span class="truncate">Baca</span>
+          </button>
+          <button
+            id="shortcutBtnTulis"
+            type="button"
+            onclick="switchModule('tulis')"
+            class="tactile-btn py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100 shadow-tactile"
+          >
+            <span>✏️</span>
+            <span class="truncate">Tulis</span>
+          </button>
+          <button
+            id="shortcutBtnHitung"
+            type="button"
+            onclick="switchModule('hitung')"
+            class="tactile-btn py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100 shadow-tactile"
+          >
+            <span>🧮</span>
+            <span class="truncate">Hitung</span>
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -234,11 +237,54 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-7 sm:pt-10 pb-8">
     <!-- ================================================================== -->
     <!-- HOME VIEW                                                          -->
     <!-- ================================================================== -->
     <section id="view-home" class="space-y-8 animate-pop-in">
+      <!-- Cheerful Welcome Hero Banner -->
+      <div class="rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-sky-100 border-4 border-amber-300 p-6 sm:p-8 shadow-tactileLg flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-3 text-center md:text-left max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-amber-300 text-amber-900 font-display font-bold text-xs sm:text-sm shadow-sm">
+            <span>🌈</span>
+            <span>Halo, Sahabat Cilik! Yuk Bermain &amp; Belajar</span>
+          </div>
+          <h1 class="font-display font-bold text-3xl sm:text-5xl text-slate-900 leading-tight">
+            Serunya Belajar <span class="text-sky-600">Baca</span>,
+            <span class="text-purple-600">Tulis</span>, dan
+            <span class="text-emerald-600">Hitung</span>!
+          </h1>
+          <p class="text-sm sm:text-base font-bold text-slate-600">
+            Ketuk huruf untuk mendengar suara ceria, menebalkan huruf dan angka, serta berhitung benda dan bintang!
+          </p>
+          <div class="pt-1 flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <button
+              type="button"
+              onclick="switchModule('baca')"
+              class="tactile-btn px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-lg border-2 border-emerald-700 shadow-tactile inline-flex items-center gap-2"
+            >
+              <span>Mulai Belajar Sekarang</span>
+              <span>🚀</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 shrink-0">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white border-4 border-sky-200 shadow-tactile flex flex-col items-center justify-center gap-1 animate-wiggle">
+            <span class="text-3xl sm:text-4xl">🔤</span>
+            <span class="font-display font-bold text-xs text-sky-900">A–Z</span>
+          </div>
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white border-4 border-purple-200 shadow-tactile flex flex-col items-center justify-center gap-1">
+            <span class="text-3xl sm:text-4xl">🎨</span>
+            <span class="font-display font-bold text-xs text-purple-900">Warna</span>
+          </div>
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white border-4 border-emerald-200 shadow-tactile flex flex-col items-center justify-center gap-1 animate-wiggle">
+            <span class="text-3xl sm:text-4xl">⭐</span>
+            <span class="font-display font-bold text-xs text-emerald-900">Bintang</span>
+          </div>
+        </div>
+      </div>
+
       <!-- 3 Main Module Cards with Definition & Feature Contents -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <button
@@ -1016,8 +1062,8 @@
       if (btn) {
         btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
         btn.className = enabled
-          ? 'tactile-btn h-11 px-3.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-emerald-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-tactile'
-          : 'tactile-btn h-11 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-600 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-tactile';
+          ? 'tactile-btn h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-emerald-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile'
+          : 'tactile-btn h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-600 font-display font-bold text-xs sm:text-sm flex items-center gap-1 shadow-tactile';
       }
       if (icon) icon.textContent = enabled ? '🔊' : '🔇';
       if (label) label.textContent = enabled ? 'ON' : 'OFF';
@@ -1152,36 +1198,28 @@
     function updateFeatureShortcuts(activeModule) {
       const configs = [
         {
-          id: 'shortcutBtnHome',
-          mod: 'home',
-          activeCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-amber-400 text-amber-950 border-amber-600 shadow-tactile ring-2 ring-amber-300',
-          inactiveCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100 shadow-tactile',
-        },
-        {
           id: 'shortcutBtnBaca',
           mod: 'baca',
           activeCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-sky-500 text-white border-sky-700 shadow-tactile ring-2 ring-sky-200',
+            'tactile-btn py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-sky-500 text-white border-sky-700 shadow-tactile ring-2 ring-sky-200',
           inactiveCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100 shadow-tactile',
+            'tactile-btn py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100 shadow-tactile',
         },
         {
           id: 'shortcutBtnTulis',
           mod: 'tulis',
           activeCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-purple-600 text-white border-purple-800 shadow-tactile ring-2 ring-purple-200',
+            'tactile-btn py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-purple-600 text-white border-purple-800 shadow-tactile ring-2 ring-purple-200',
           inactiveCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100 shadow-tactile',
+            'tactile-btn py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100 shadow-tactile',
         },
         {
           id: 'shortcutBtnHitung',
           mod: 'hitung',
           activeCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-emerald-500 text-white border-emerald-700 shadow-tactile ring-2 ring-emerald-200',
+            'tactile-btn py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-emerald-500 text-white border-emerald-700 shadow-tactile ring-2 ring-emerald-200',
           inactiveCls:
-            'tactile-btn py-2 px-2 sm:px-3 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100 shadow-tactile',
+            'tactile-btn py-1.5 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl font-display font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1.5 bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100 shadow-tactile',
         },
       ];
 
