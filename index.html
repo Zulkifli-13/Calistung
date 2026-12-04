@@ -223,32 +223,12 @@
             <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <button
                 type="button"
-                onclick="speakText('Halo adik pintar! Ayo kita mulai belajar baca, tulis, dan hitung bersama Bimbi!')"
-                class="tactile-btn inline-flex items-center gap-2 bg-sunbeam hover:bg-amber-400 text-slate-900 font-display font-bold px-5 py-3 rounded-2xl border-2 border-amber-500 shadow-tactileSun text-base"
-              >
-                <span class="text-xl">🔊</span>
-                <span>Sapa Bimbi</span>
-              </button>
-              <button
-                type="button"
                 onclick="switchModule('baca')"
                 class="tactile-btn inline-flex items-center gap-2 bg-mint hover:bg-teal-400 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-teal-600 shadow-tactileMint text-base"
               >
                 <span>Mulai Belajar Sekarang</span>
                 <span class="text-xl">🚀</span>
               </button>
-            </div>
-          </div>
-
-          <!-- Mascot Illustration Card -->
-          <div class="lg:col-span-4 flex justify-center">
-            <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-3xl bg-white/90 border-4 border-amber-200 shadow-tactile flex flex-col items-center justify-center p-4 select-none">
-              <span class="text-7xl sm:text-8xl animate-float-slow">🐥</span>
-              <span class="mt-2 font-display font-bold text-lg text-slate-700 bg-amber-100 px-4 py-1 rounded-full border border-amber-300">
-                Bimbi Si Pintar
-              </span>
-              <span class="absolute -top-3 -right-3 text-3xl rotate-12">✏️</span>
-              <span class="absolute -bottom-3 -left-3 text-3xl -rotate-12">📚</span>
             </div>
           </div>
         </div>
@@ -977,10 +957,10 @@
         }
         if (!synth) {
           synth = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: 'triangle' },
-            envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 },
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.005, decay: 0.09, sustain: 0.04, release: 0.16 },
           }).toDestination();
-          synth.volume.value = -8;
+          synth.volume.value = -5;
         }
         return true;
       } catch (err) {
@@ -992,7 +972,9 @@
       const ok = await ensureAudioReady();
       if (!ok || !synth) return;
       try {
-        synth.triggerAttackRelease('C5', '16n');
+        const now = Tone.now();
+        synth.triggerAttackRelease('E5', '32n', now);
+        synth.triggerAttackRelease('A5', '32n', now + 0.05);
       } catch (err) {
         // Ignore playback timing errors
       }
@@ -1004,9 +986,10 @@
       try {
         const now = Tone.now();
         synth.triggerAttackRelease('C5', '16n', now);
-        synth.triggerAttackRelease('E5', '16n', now + 0.09);
-        synth.triggerAttackRelease('G5', '16n', now + 0.18);
-        synth.triggerAttackRelease('C6', '8n', now + 0.27);
+        synth.triggerAttackRelease('E5', '16n', now + 0.07);
+        synth.triggerAttackRelease('G5', '16n', now + 0.14);
+        synth.triggerAttackRelease('C6', '16n', now + 0.21);
+        synth.triggerAttackRelease('E6', '8n', now + 0.28);
       } catch (err) {
         // Ignore playback timing errors
       }
@@ -1017,8 +1000,8 @@
       if (!ok || !synth) return;
       try {
         const now = Tone.now();
-        synth.triggerAttackRelease('E4', '16n', now);
-        synth.triggerAttackRelease('D4', '8n', now + 0.11);
+        synth.triggerAttackRelease('G4', '32n', now);
+        synth.triggerAttackRelease('B4', '32n', now + 0.06);
       } catch (err) {
         // Ignore playback timing errors
       }
@@ -1030,7 +1013,7 @@
       updateHeaderAndStats();
       if (appState.soundEnabled) {
         playTapSound();
-        showToast('Efek suara diaktifkan!', '🔊');
+        showToast('Efek suara ceria diaktifkan!', '🔊');
       } else {
         showToast('Efek suara dimatikan.', '🔇');
       }
@@ -1038,20 +1021,47 @@
 
     let preferredIndonesianVoice = null;
 
+    function scoreCheerfulIndonesianVoice(voice) {
+      const lang = (voice.lang || '').toLowerCase();
+      const name = (voice.name || '').toLowerCase();
+      let score = 0;
+
+      if (lang === 'id-id') score += 100;
+      else if (lang.startsWith('id')) score += 70;
+      else if (lang.startsWith('ms')) score += 25;
+
+      // Prefer natural / neural / female or bright voices over robotic/low voices
+      if (name.includes('natural') || name.includes('neural') || name.includes('google') || name.includes('gadis') || name.includes('arlette')) {
+        score += 35;
+      }
+      if (name.includes('female') || name.includes('woman') || name.includes('kids') || name.includes('child')) {
+        score += 20;
+      }
+      if (name.includes('male') || name.includes('man') || name.includes('ardi')) {
+        score -= 10;
+      }
+
+      return score;
+    }
+
     function selectIndonesianVoice() {
       if (!('speechSynthesis' in window)) return;
       try {
         const voices = window.speechSynthesis.getVoices() || [];
-        preferredIndonesianVoice =
-          voices.find((v) => v.lang && v.lang.toLowerCase() === 'id-id') ||
-          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('id')) ||
-          null;
+        const candidates = voices
+          .filter((v) => {
+            const l = (v.lang || '').toLowerCase();
+            return l.startsWith('id') || l.startsWith('ms');
+          })
+          .sort((a, b) => scoreCheerfulIndonesianVoice(b) - scoreCheerfulIndonesianVoice(a));
+
+        preferredIndonesianVoice = candidates[0] || null;
 
         const badge = document.getElementById('speechStatusBadge');
         if (badge) {
           badge.textContent = preferredIndonesianVoice
-            ? `🔊 Suara Indonesia (${preferredIndonesianVoice.lang}) Siap`
-            : '🔊 Suara id-ID (Bawaan Perangkat) Siap';
+            ? `🔊 Suara Ceria (${preferredIndonesianVoice.name.split(' ')[0]} • ${preferredIndonesianVoice.lang}) Siap`
+            : '🔊 Suara Ceria id-ID Siap';
         }
       } catch (err) {
         // Ignore speech voice enumeration errors
@@ -1063,25 +1073,39 @@
       window.speechSynthesis.onvoiceschanged = selectIndonesianVoice;
     }
 
+    function makeCheerfulPhrase(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      if (/[!?.]$/.test(clean)) return clean;
+      return `${clean}!`;
+    }
+
     function speakText(text) {
       if (!text) return;
+      selectIndonesianVoice();
+
+      const livelyText = makeCheerfulPhrase(text);
+
       if (!('speechSynthesis' in window)) {
-        showToast(`"${text}"`, '🔊');
+        showToast(`"${livelyText}"`, '🔊');
         return;
       }
 
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(livelyText);
         utter.lang = 'id-ID';
-        utter.rate = 0.92;
-        utter.pitch = 1.08;
+        // Upbeat children's learning cadence: slightly brisk & bright pitch without sounding clipped
+        utter.rate = 1.08;
+        utter.pitch = 1.28;
+        utter.volume = 1.0;
+
         if (preferredIndonesianVoice) {
           utter.voice = preferredIndonesianVoice;
         }
         window.speechSynthesis.speak(utter);
       } catch (err) {
-        showToast(`"${text}"`, '🔊');
+        showToast(`"${livelyText}"`, '🔊');
       }
     }
 
